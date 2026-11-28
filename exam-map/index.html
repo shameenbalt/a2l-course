@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A2L Exam Map: what this course covers</title>
+<meta name="description" content="The five areas of an A2L refrigerant safety exam, and which lesson, quiz topic or free tool on this site covers each one. Gaps are marked so you know what to study elsewhere.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f5; --paper:#ffffff; --fg:#1d2326; --muted:#5b666c; --line:#d6dbde; --band:#c8322b; --tint:#fbecea; --good:#1f7a4a; --goodtint:#e3f3ea; --amber:#9a5b00; --ambertint:#fbf1df;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15191b;--paper:#1c2225;--fg:#e6e9eb;--muted:#9ba6ac;--line:#323b40;--band:#e2564e;--tint:#33201f;--good:#5fcf8f;--goodtint:#183026;--amber:#f0b45a;--ambertint:#2f2615;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15191b;--paper:#1c2225;--fg:#e6e9eb;--muted:#9ba6ac;--line:#323b40;--band:#e2564e;--tint:#33201f;--good:#5fcf8f;--goodtint:#183026;--amber:#f0b45a;--ambertint:#2f2615;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:17px/1.6 var(--body);margin:0}
+article{max-width:680px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+h1{font:700 clamp(2.2rem,8vw,3.2rem)/.98 var(--display);text-transform:uppercase;margin:0;text-wrap:balance}
+h2{font:700 1.45rem/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em;margin:0}
+p,ul{margin:0}
+a{color:var(--fg);text-decoration-color:var(--band);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--band);outline-offset:2px}
+.by{font:500 .8rem var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.src{font-size:.86rem;color:var(--muted)}
+.story{border-left:4px solid var(--band);background:var(--tint);padding:12px 14px;border-radius:0 6px 6px 0;font-style:italic}
+/* status pills */
+.pill{display:inline-block;align-self:start;justify-self:end;font:500 .68rem/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:4px 7px;border-radius:3px;border:1px solid;white-space:nowrap}
+.pill.yes{color:var(--good);background:var(--goodtint);border-color:var(--good)}
+.pill.part{color:var(--amber);background:var(--ambertint);border-color:var(--amber)}
+.pill.no{color:var(--band);background:var(--tint);border-color:var(--band)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.88rem;color:var(--muted);align-items:center}
+/* summary panel */
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;text-decoration:none;color:var(--fg)}
+.row b{font:700 1.08rem/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em}
+.row small{font:500 .74rem var(--mono);color:var(--muted)}
+.bar{grid-column:1/-1;display:flex;height:10px;border-radius:3px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.bar .yes{background:var(--good)}.bar .part{background:var(--amber)}.bar .no{background:var(--band)}
+/* area cards */
+.area{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;scroll-margin-top:60px}
+.area>header{background:var(--fg);color:var(--bg);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.area>header h2{color:var(--bg)}
+.area>header p{font-size:.92rem;opacity:.85}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.stats span{font:500 .72rem var(--mono);text-transform:uppercase;letter-spacing:.05em;background:#0c1a11;color:#7cc98f;border-radius:4px;padding:4px 7px}
+.stats b{color:#7cfc9a;font-weight:500}
+.items{list-style:none;margin:0;padding:0}
+.items li{padding:12px 14px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+.items li:first-child{border-top:0}
+.items .what{font-weight:600;line-height:1.35}
+.items .where{grid-column:1/-1;font-size:.88rem;color:var(--muted);line-height:1.45}
+.items .where a{color:var(--fg)}
+.items .note{grid-column:1/-1;font-size:.84rem;color:var(--amber)}
+.go{display:block;margin:0;padding:12px 14px;border-top:1px solid var(--line);font:700 1rem var(--display);text-transform:uppercase;letter-spacing:.05em;color:var(--band);text-decoration:none;min-height:44px}
+.go:hover{background:var(--tint)}
+.toggle{align-self:flex-start;font:700 .95rem var(--display);text-transform:uppercase;letter-spacing:.05em;background:var(--paper);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.toggle[aria-pressed="true"]{border-color:var(--band);color:var(--band)}
+.gaps-only .items li.yes{display:none}
+</style>
+<link rel="stylesheet" href="../assets/nav.css">
+<link rel="stylesheet" href="../assets/motion.css">
+<link rel="stylesheet" href="../assets/jobsite.css">
+</head>
+<body>
+<nav class="site-nav" aria-label="Site"><ul><li><a href="../">Home</a></li><li><a href="../lessons/" aria-current="page">Lessons</a></li><li><a href="../quiz/">Quiz</a></li><li><a href="../cheat-sheet/">Cheat sheet</a></li><li><a href="../about/">About</a></li></ul></nav>
+<article>
+  <header class="lhero"><div class="txt">
+    <p class="crumb"><a href="../lessons/">Lessons</a> · exam map</p>
+    <h1>The exam map</h1>
+    <p class="by">By Shameen · Updated Nov 28, 2026</p>
+    <div class="lcds"><span class="lcd"><b>05</b>exam areas</span><span class="lcd"><b id="nQ">--</b>practice q</span></div>
+  </div><svg class="lart" viewBox="0 0 104 150" aria-hidden="true">
+<rect x="14" y="30" width="76" height="104" rx="4" fill="#e6e9eb"/><rect x="38" y="22" width="28" height="14" rx="3" fill="#8b969c"/>
+<g font-family="IBM Plex Mono,monospace" font-size="9" style="fill:#1e2528"><rect x="22" y="48" width="10" height="10" fill="#1f7a4a"/><rect x="38" y="50" width="42" height="5" fill="#b8c1c6"/>
+<rect x="22" y="66" width="10" height="10" fill="#1f7a4a"/><rect x="38" y="68" width="36" height="5" fill="#b8c1c6"/>
+<rect x="22" y="84" width="10" height="10" fill="#9a5b00"/><rect x="38" y="86" width="40" height="5" fill="#b8c1c6"/>
+<rect x="22" y="102" width="10" height="10" fill="#9a5b00"/><rect x="38" y="104" width="30" height="5" fill="#b8c1c6"/>
+<rect x="22" y="120" width="10" height="10" fill="#c8322b"/><rect x="38" y="122" width="38" height="5" fill="#b8c1c6"/></g>
+</svg><div class="hazard" aria-hidden="true"></div></header>
+
+  <p>An A2L safety exam pulls from five areas. This page shows each one, broken into the things you need to know, and where on this site you can learn and practice it. Where I haven't built it yet, it says so, so you know what to study somewhere else.</p>
+  <div class="legend"><span><span class="pill yes">Covered</span> lesson + quiz</span><span><span class="pill part">Partly</span> quiz or reference only</span><span><span class="pill no">Coming</span> not built yet</span></div>
+
+  <div class="panel" id="summary" aria-label="Coverage by exam area"></div>
+
+  <div class="story">I passed my A2L exam in November 2026. My practice scores here ran 10 to 15 points higher than my real score, so don't book the test until you're hitting 85% or better on full practice runs.</div>
+
+  <button class="toggle" id="gapBtn" aria-pressed="false" type="button">Show only what's not fully covered</button>
+
+  <div id="areas" style="display:flex;flex-direction:column;gap:16px"></div>
+
+  <p class="src">Study aid by a working HVAC tech. Not affiliated with EPA, ESCO, ASHRAE, UL or any manufacturer. The five areas are the general topic groups published for A2L safety certification; the breakdown under each one is mine. Question counts are counted live from the quiz bank and are approximate per area. <a href="../words/">Words to know</a> · <a href="../guide/">A2L guide</a></p>
+</article>
+<script src="../quiz/questions.js"></script>
+<script>
+/* Exam map data. Edit here when a lesson goes live or a gap closes.
+   s: "yes" covered (lesson + quiz), "part" quiz or reference only, "no" not built yet.
+   w: where it's covered, [label, link]. topics: quiz topic keys that belong to this area. */
+const L1="../lessons/a2l-jobsite-safety/",L2="../lessons/a2l-burn/",L3="../lessons/a2l-nameplate/",G="../guide/",C="../cheat-sheet/";
+const AREAS=[
+{id:"flammable",name:"Flammable safety",about:"What makes a refrigerant burn, how the safety classes work, and what a leak can do to you.",topics:["basics","fire","leak"],items:[
+ {k:"Safety classes: the letter (toxicity) and the number (flammability)",s:"yes",w:[["Lesson 1, part 1",L1],["Lesson 2, part 1",L2],["Cheat sheet",C]]},
+ {k:"Reading the R-number, the rule of 90 and the letters after it",s:"yes",w:[["Lesson 2, part 2",L2]]},
+ {k:"How the lab decides it burns: LFL and burning velocity",s:"yes",w:[["Lesson 2, part 4",L2]]},
+ {k:"How much refrigerant is too much in a room: RCL",s:"yes",w:[["Lesson 2, part 5",L2]]},
+ {k:"Ignition energy (MIE), heat of combustion, and the toxic gases a fire makes (HF, COF2)",s:"part",w:[["Quiz: Burning and limits","../quiz/?topics=fire"],["Guide: Leaks",G]],n:"Lesson 2 part 6 is written and coming next."},
+ {k:"Oxygen loss, frostbite and the right gloves in a big leak",s:"part",w:[["Guide: Leaks: cold, oxygen and fire",G],["Quiz: Leaks","../quiz/?topics=leak"]]},
+ {k:"Spotting ignition sources before you open a system",s:"yes",w:[["Lesson 1, part 4",L1]]}]},
+{id:"core",name:"Core refrigeration",about:"The basics every certified tech should already know: the cycle, refrigerant types, oils, recovery, vacuum, and the EPA rules.",topics:["core","refs","oil","rules"],items:[
+ {k:"The refrigeration cycle, superheat and subcooling",s:"part",w:[["Quiz: Core basics","../quiz/?topics=core"],["PT chart tool","../tools/pt-chart/"]]},
+ {k:"Blends: glide, fractionation and why you charge liquid",s:"part",w:[["Quiz: Core basics","../quiz/?topics=core,refs"],["Cheat sheet: The refrigerants",C]]},
+ {k:"Refrigerant types (HFC, HFO, hydrocarbon), ODP and GWP",s:"part",w:[["Guide: Common A2L refrigerants",G],["Quiz: The refrigerants","../quiz/?topics=refs"]]},
+ {k:"Oils, moisture and acid",s:"yes",w:[["Lesson 2, part 3",L2],["Quiz: Oil","../quiz/?topics=oil"]]},
+ {k:"Recovery: setups that go faster, and cylinder fill limits",s:"part",w:[["Recovery tank tool","../tools/recovery-tank/"],["Quiz: Core basics","../quiz/?topics=core,tools"]]},
+ {k:"Evacuation: microns, decay test, what a rise means",s:"part",w:[["Quiz: Core basics","../quiz/?topics=core"]]},
+ {k:"Brazing with dry nitrogen flowing",s:"part",w:[["Guide: Safe service",G],["Quiz: Core basics","../quiz/?topics=core"]]},
+ {k:"EPA rules: Section 608, no venting, AIM Act phasedown, SNAP, Technology Transitions dates",s:"part",w:[["Guide: Why the change happened",G],["Cheat sheet: Dates that matter",C],["Quiz: EPA rules","../quiz/?topics=rules"]]},
+ {k:"Reading a Safety Data Sheet (SDS)",s:"part",w:[["Quiz: Core basics","../quiz/?topics=core"]],n:"Only one question so far."}]},
+{id:"service",name:"Service safety",about:"Working on an A2L system that's already running: tools, prep, repairs, and putting it back the right way.",topics:["service","tools"],items:[
+ {k:"Prep before you open it up: ventilation, a working detector, no ignition sources",s:"yes",w:[["Lesson 1, part 4",L1],["Guide: Safe service, step by step",G]]},
+ {k:"Tools rated for A2L: recovery machine, vacuum pump, leak detector",s:"part",w:[["Guide: Tools and cylinders",G],["Quiz: Tools","../quiz/?topics=tools"]]},
+ {k:"Electrical work: capacitors, live troubleshooting, OEM replacement parts",s:"part",w:[["Quiz: Safe service","../quiz/?topics=service"]]},
+ {k:"Recovery, vacuum and charging R-454B step by step",s:"no",w:[["Quiz: Safe service","../quiz/?topics=service"]],n:"Lesson 4, Service and repair, is coming."},
+ {k:"The leak sensor (RDS): what it does when it trips, and false trips",s:"part",w:[["Guide: The leak sensor",G],["Cheat sheet: RDS",C],["Quiz: Standards and detection","../quiz/?topics=detect"]]},
+ {k:"Brazing on an A2L system: recover, purge, then heat",s:"part",w:[["Guide: Safe service",G],["Quiz: Safe service","../quiz/?topics=service"]]},
+ {k:"No mixing or topping off with a different A2L; what you can do with recovered refrigerant",s:"part",w:[["Quiz: Safe service","../quiz/?topics=service,refs"]]},
+ {k:"Updating the system label after service",s:"yes",w:[["Lesson 1, part 5",L1]]}]},
+{id:"install",name:"Installation safety",about:"Putting in a new A2L system: reading the plate, sizing the charge to the room, joints, testing, sensors and labels.",topics:["plate","detect"],items:[
+ {k:"Reading the nameplate and the A2L markings",s:"yes",w:[["Lesson 3",L3]]},
+ {k:"Charge limits and minimum room area (m1, m2, added charge for long line sets)",s:"part",w:[["Lesson 3, part 3",L3],["Quiz: Nameplate","../quiz/?topics=plate"]],n:"Full charge-to-room lesson is part of Lesson 5."},
+ {k:"Line sets and joints: which joints are allowed inside the living space",s:"no",w:[["Quiz: Safe service","../quiz/?topics=service"]],n:"Lesson 5, Installing A2L systems, is coming."},
+ {k:"Pressure testing with nitrogen and a standing test",s:"part",w:[["Nitrogen test log","../tools/nitrogen/"],["Quiz: Safe service","../quiz/?topics=service"]]},
+ {k:"Leak sensor placement and mitigation (fan on, heat off, alarm)",s:"part",w:[["Guide: The leak sensor",G],["Quiz: Standards and detection","../quiz/?topics=detect"]]},
+ {k:"Which standard covers what (UL 60335-2-40 and -2-89, ASHRAE 15, 15.2 and 34)",s:"part",w:[["Cheat sheet: Which standard covers what",C],["Quiz: Standards and detection","../quiz/?topics=detect"]]},
+ {k:"Filling out the system label at startup",s:"yes",w:[["Lesson 1, part 5",L1]]}]},
+{id:"transport",name:"Transport and handling",about:"Getting A2L cylinders from the supply house to the job and storing them safely.",topics:["haul"],quiz:["haul","tools"],items:[
+ {k:"Telling an A2L cylinder apart: red band, label, left-hand thread",s:"yes",w:[["Lesson 1, part 2",L1],["Cheat sheet: Read the cylinder",C]]},
+ {k:"Loading and hauling in the truck: upright, strapped, vented",s:"yes",w:[["Lesson 1, part 3",L1]]},
+ {k:"DOT hazard class and CFR 49",s:"part",w:[["Quiz: EPA rules","../quiz/?topics=rules,haul"]]},
+ {k:"Storing cylinders: heat, ignition sources, airflow",s:"part",w:[["Quiz: Tools","../quiz/?topics=tools"]]},
+ {k:"Recovery cylinders: 80% fill and retest dates",s:"part",w:[["Recovery tank tool","../tools/recovery-tank/"],["Quiz: Tools","../quiz/?topics=tools"]]},
+ {k:"What to do if a cylinder leaks in your vehicle",s:"part",w:[["Quiz: Hauling","../quiz/?topics=haul"]]}]}
+];
+/* Count practice questions per area. A question goes to its topic's area, except
+   cylinder/DOT questions (transport) and install-type questions filed under other topics. */
+const HAUL=/\bDOT\b|CFR 49|truck|\bvan\b|hauling|store .*cylinder|recovery cylinder|thread onto|marks a refrigerant cylinder/i;
+const INST=/pressure test|joints inside|charge for an indoor space|\bm1\b|fill out the system label|finished an A2L install/i;
+const byArea={};AREAS.forEach(a=>byArea[a.id]=0);
+const topicArea={};AREAS.forEach(a=>a.topics.forEach(t=>topicArea[t]=a.id));
+let total=0;
+try{Q.forEach(q=>{let a=topicArea[q.t];if(!a)return;
+  if(["tools","rules","service"].includes(q.t)&&HAUL.test(q.q))a="transport";
+  else if(q.t==="service"&&INST.test(q.q))a="install";
+  byArea[a]++;total++});
+  document.getElementById("nQ").textContent=Q.length}catch(e){}
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const word={yes:"Covered",part:"Partly",no:"Coming"};
+let sum="",html="";
+AREAS.forEach(a=>{
+  const c={yes:0,part:0,no:0};a.items.forEach(i=>c[i.s]++);const n=a.items.length;
+  sum+=`<a class="row" href="#${a.id}"><b>${esc(a.name)}</b><small>${c.yes}/${n} covered · ${byArea[a.id]} q</small><span class="bar" role="img" aria-label="${c.yes} covered, ${c.part} partly, ${c.no} coming">${["yes","part","no"].map(k=>c[k]?`<i class="${k}" style="width:${c[k]/n*100}%"></i>`:"").join("")}</span></a>`;
+  html+=`<section class="area" id="${a.id}"><header><h2>${esc(a.name)}</h2><p>${esc(a.about)}</p><div class="stats"><span><b>${byArea[a.id]}</b> practice q</span><span><b>${c.yes}</b>/${n} covered</span></div></header><ul class="items">`+
+   a.items.map(i=>`<li class="${i.s}"><span class="what">${esc(i.k)}</span><span class="pill ${i.s}">${word[i.s]}</span><span class="where">${i.w.map(([l,h])=>`<a href="${h}">${esc(l)}</a>`).join(" · ")}</span>${i.n?`<span class="note">${esc(i.n)}</span>`:""}</li>`).join("")+
+   `</ul><a class="go" href="../quiz/?topics=${(a.quiz||a.topics).join(",")}">Practice ${esc(a.name.toLowerCase())} →</a></section>`;
+});
+document.getElementById("summary").innerHTML=sum;
+document.getElementById("areas").innerHTML=html;
+const btn=document.getElementById("gapBtn"),box=document.getElementById("areas");
+btn.addEventListener("click",()=>{const on=btn.getAttribute("aria-pressed")!=="true";btn.setAttribute("aria-pressed",on);box.classList.toggle("gaps-only",on)});
+</script>
+<script src="../assets/motion.js" defer></script>
+</body>
+</html>
