@@ -1,6 +1,6 @@
 # A2L Course
 
-Shameen's own HVAC education site. Shameen is an HVAC service tech with about 20 years in the field, a journeyman license, EPA 608 Universal, and an ESCO proctor. This site starts with A2L refrigerants and will grow into a training platform for techs, trade programs and community colleges.
+Shameen's own HVAC education site. Shameen is an HVAC service tech with about 20 years in the field, a journeyman license, EPA 608 Universal, ESCO A2L certification (passed 2026-11-28), and is an ESCO proctor. This site starts with A2L refrigerants and will grow into a training platform for techs, trade programs and community colleges.
 
 Shameen is learning to build with Claude. Explain each step in plain words, keep messages short (Shameen reads on a phone), and say what you changed and how to see it.
 
