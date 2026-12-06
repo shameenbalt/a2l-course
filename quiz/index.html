@@ -166,6 +166,18 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 @media (prefers-reduced-motion:no-preference){.track i,.meter .m i{transition:width .6s ease}}
 @media (max-width:420px){.match{grid-template-columns:1fr}.slot{grid-template-columns:1fr;gap:2px}}
 
+/* job history + fresh questions */
+.hist{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.hist summary{font-weight:600;cursor:pointer;min-height:32px;display:flex;align-items:center}
+.hist ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hist li{display:flex;justify-content:space-between;gap:8px;font-size:.92rem;border-top:1px solid var(--line);padding-top:6px}
+.hist li b{font-variant-numeric:tabular-nums}.hist li b.ok{color:var(--good)}.hist li b.no{color:var(--bad)}
+/* save my place */
+.resume{border:2px solid var(--flame,#e0702f);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;margin:6px 0 4px}
+.resume p{margin:0;display:flex;flex-direction:column;gap:2px}.resume span{color:var(--muted);font-size:.95rem}
+/* email gate: score shows after an email is given (once per device) */
+#results.locked>*:not(#gate){display:none!important}
+#results:not(.locked)>#gate{display:none}
 /* feedback that unlocks "Unk's Service Report" */
 .fb{border:2px dashed var(--band);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--soft)}
 .fb h3{margin:0;font:800 1.35rem/1.05 var(--display);text-transform:uppercase;letter-spacing:.03em}
@@ -247,6 +259,11 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
   </header>
 
   <section id="setup" class="card">
+    <div class="resume" id="resume" hidden>
+      <p><b>🔧 Job on hold</b><span id="resume-txt"></span></p>
+      <button class="btn" id="resume-go">Back to the job</button>
+      <button class="btn ghost" id="resume-new">Close the ticket, start new</button>
+    </div>
     <div class="player">
       <div class="stat flame"><b id="s-days">0</b><span>Day streak</span></div>
       <div class="stat"><b id="s-xp">0</b><span>Total XP</span></div>
@@ -282,6 +299,8 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
     <div class="label">Topics</div>
     <div class="topics" id="topiclist"></div>
     <button class="btn" id="start">Start</button>
+    <p class="small" id="fresh"></p>
+    <details class="hist" id="hist" hidden><summary>Job history: your finished tests</summary><ol id="hist-list"></ol></details>
     <p class="small">How points work: 10 XP per right answer, plus a bonus for every 3 in a row. Study a little every day to keep your day streak going.</p>
     <p class="small">Study aid only. Rules and standards change. Always follow the equipment maker's instructions and your local code.</p>
   </section>
@@ -298,6 +317,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
       <p class="kind label" id="kind"></p>
       <p class="q" id="qtext"></p>
     </div>
+    <div id="ra-slot"></div>
     <div id="area"></div>
     <button class="btn" id="check" hidden>Check</button>
     <div id="feedback" hidden></div>
@@ -305,6 +325,15 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
   </section>
 
   <section id="results" class="card" hidden>
+    <form class="fb" id="gate" novalidate>
+      <h3><small>YOUR SCORE IS READY</small>Where should I send your results?</h3>
+      <p>Put in your email to see your score, your topics and the answer review. You only do this once on this phone.</p>
+      <div class="f"><label for="gt-nm">First name</label><input type="text" id="gt-nm" autocomplete="given-name"></div>
+      <div class="f"><label for="gt-em">Email</label><input type="email" id="gt-em" autocomplete="email" inputmode="email" required></div>
+      <p class="err" id="gt-er" hidden></p>
+      <button class="btn" type="submit">Show my score</button>
+      <p class="small">Your email goes only to me. I'll only email you about A2L study and classes, and I never sell or share it. Ask me to stop anytime.</p>
+    </form>
     <div class="ring" id="ring"><div id="score">0%</div></div>
     <div class="pass" id="passtag"></div>
     <p class="cheer" id="cheer"></p>
@@ -387,13 +416,17 @@ drawReady();
 drawProfile();
 /* finish alert: sends score, mode, size and topics (no name, no email) to Shameen's "Quiz finished" Google Form */
 function ping(pct,right,by){try{
- const m=(mode==="exam"?"Exam":"Practice")+(secs?`, ${secs}s timer`:", no timer")+(full?", full exam":"")+(pick.length?", lesson quiz":"");
+ const m=(mode==="exam"?"Exam":"Practice")+(secs?`, ${secs}s timer`:", no timer")+(full?", full exam":"")+(LESSON?`, lesson ${LESSON} quiz`:pick.length?", lesson quiz":"");
  const f=new URLSearchParams({"entry.494636071":pct+"%","entry.314842871":m,"entry.579923746":`${right} of ${set.length}`,"entry.561322288":Object.keys(by).sort((a,b)=>by[a][0]/by[a][1]-by[b][0]/by[b][1]).map(k=>`${T[k]} ${by[k][0]}/${by[k][1]}`).join(", ")});
  fetch("https://docs.google.com/forms/d/e/1FAIpQLSeahDRcETTlqqJd2WS43iuahmCzZV405wTOeWf60nfAXP0WVw/formResponse",{method:"POST",mode:"no-cors",body:f}).catch(()=>{})}catch(e){}}
 /* ?topics=tools,service limits the round to those topics (lesson pages link here) */
 const pick=(new URLSearchParams(location.search).get("topics")||"").split(",").filter(k=>T[k]);
-const POOL=pick.length?Q.filter(q=>pick.includes(q.t)):Q;
-if(pick.length)$("topiclist").insertAdjacentHTML("beforebegin",`<p class="small">Lesson quiz: only these topics. <a href="./">Use all topics</a></p>`);
+/* ?lesson=2 limits the round to the questions that lesson teaches (each question's l:) */
+const LQ=Q.filter(q=>[].concat(q.l||[]).includes(+new URLSearchParams(location.search).get("lesson")));
+const LESSON=LQ.length?+new URLSearchParams(location.search).get("lesson"):0;
+const PART=LESSON||pick.length;
+const POOL=LESSON?LQ:pick.length?Q.filter(q=>pick.includes(q.t)):Q;
+if(PART)$("topiclist").insertAdjacentHTML("beforebegin",LESSON?`<p class="small">Lesson ${LESSON} quiz: only what that lesson teaches. <a href="./">Use all topics</a></p>`:`<p class="small">Lesson quiz: only these topics. <a href="./">Use all topics</a></p>`);
 const counts={};POOL.forEach(q=>counts[q.t]=(counts[q.t]||0)+1);
 $("topiclist").innerHTML=Object.keys(T).filter(k=>counts[k]).map(k=>`<span>${T[k]}</span><span>${counts[k]} q</span>`).join("");
 
@@ -406,7 +439,40 @@ function prep(q){const t=typeOf(q);
  return q}
 function build(list){set=list.map(prep);i=0;res=[];xp=0;run=0;bestRun=0;
  $("setup").hidden=true;$("results").hidden=true;$("quiz").hidden=false;hud();show();window.scrollTo(0,0)}
-$("start").onclick=()=>{full=mode==="exam"&&secs>0&&count>=50&&!pick.length;build(shuffle(POOL).slice(0,Math.min(count,POOL.length)))};
+/* ---------- save my place: the run in progress is kept on this device for 14 days ---------- */
+const SPOT="a2l-resume",SPOT_DAYS=14;
+function saveSpot(){try{localStorage.setItem(SPOT,JSON.stringify({set,i,res,xp,run,bestRun,mode,secs,full,at:Date.now()}))}catch(e){}}
+function clearSpot(){try{localStorage.removeItem(SPOT)}catch(e){}}
+function readSpot(){try{const s=JSON.parse(localStorage.getItem(SPOT)||"null");if(!s||!Array.isArray(s.set)||!s.set.length||Date.now()-s.at>SPOT_DAYS*864e5)return null;return s}catch(e){return null}}
+function offerSpot(){const s=readSpot(),box=$("resume");if(!s){box.hidden=true;return}
+ const done=s.res.filter(Boolean).length,ago=Math.round((Date.now()-s.at)/36e5);
+ $("resume-txt").textContent=`${s.mode==="exam"?"Exam":"Practice"}: ${done} of ${s.set.length} questions done, left the job ${ago<1?"less than an hour":ago<48?ago+" hours":Math.round(ago/24)+" days"} ago.`;box.hidden=false}
+$("resume-go").onclick=()=>{const s=readSpot();if(!s)return offerSpot();
+ ({set,i,res,xp,run,bestRun,mode,secs,full}=s);res=res.map(r=>r||undefined);
+ while(i<set.length&&res[i])i++;
+ $("resume").hidden=true;$("setup").hidden=true;$("results").hidden=true;$("quiz").hidden=false;
+ if(i>=set.length){finish();return}
+ hud();show();window.scrollTo(0,0)};
+$("resume-new").onclick=()=>{clearSpot();$("resume").hidden=true};
+offerSpot();
+/* ---------- fresh questions + job history (kept on this device) ----------
+   a2l-seen: {question text: {n: times seen, ok: right last time, at: ms}}. New tests take
+   never-seen questions first, then last-missed, then the ones seen longest ago. */
+const SEEN="a2l-seen",HIST="a2l-history";
+const readJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")||d}catch(e){return d}};
+const writeJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function freshPick(n){const seen=readJ(SEEN,{}),rank=q=>{const r=seen[q.q];return!r?0:!r.ok?1:2},age=q=>(seen[q.q]||{}).at||0;
+ const order=shuffle(POOL).sort((a,b)=>rank(a)-rank(b)||(rank(a)===2?age(a)-age(b):0));
+ return shuffle(order.slice(0,Math.min(n,POOL.length)))}
+function logRun(pct,right){const seen=readJ(SEEN,{}),now=Date.now();
+ set.forEach((q,n)=>{const r=seen[q.q]||{n:0};seen[q.q]={n:r.n+1,ok:!!(res[n]&&res[n].ok),at:now}});writeJ(SEEN,seen);
+ const h=readJ(HIST,[]);h.unshift({at:now,mode,secs,n:set.length,right,pct,full});writeJ(HIST,h.slice(0,30))}
+function drawHist(){const seen=readJ(SEEN,{}),fresh=POOL.filter(q=>!seen[q.q]).length,h=readJ(HIST,[]);
+ $("fresh").textContent=fresh===POOL.length?"":fresh?`New questions first: ${fresh} of ${POOL.length} you haven't seen yet.`:`You've seen all ${POOL.length}. New tests start with the ones you missed.`;
+ $("hist").hidden=!h.length;
+ $("hist-list").innerHTML=h.map(r=>{const d=new Date(r.at);return`<li><span>${d.toLocaleDateString("en-US",{month:"short",day:"numeric"})} ${d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})} · ${r.full?"Full exam":r.mode==="exam"?"Exam":"Practice"} · ${r.n} q</span><b class="${r.pct>=70?"ok":"no"}">${r.right}/${r.n} · ${r.pct}%</b></li>`}).join("")}
+drawHist();
+$("start").onclick=()=>{full=mode==="exam"&&secs>0&&count>=50&&!PART;build(freshPick(count))};
 
 function hud(){$("h-streak").textContent="🔥 "+run;$("h-xp").textContent="⚡ "+xp+" XP";
  $("dots").innerHTML=set.map((_,n)=>{let c=n===i?"now":"";if(res[n])c=mode==="practice"?(res[n].ok?"ok":"no"):"done";return`<i class="${c}"></i>`}).join("")}
@@ -415,11 +481,12 @@ function hud(){$("h-streak").textContent="🔥 "+run;$("h-xp").textContent="⚡ 
 function show(){const q=set[i],t=typeOf(q);state={t};
  $("count").textContent=`Question ${i+1} of ${set.length}`;$("topic").textContent=T[q.t];
  $("kind").textContent=KIND[t];$("kind").className="kind label";
+ if(window.RA){RA.stop();const sl=$("ra-slot");if(!sl.firstChild){const b=RA.makeBtn();b.onclick=()=>{const opts=[...$("area").querySelectorAll(".opt span")].map((o,k)=>L[k]+". "+o.textContent+".").join(" ");RA.toggle($("qtext").textContent.replace(/CHECK$/,"")+" "+(opts||RA.readable($("area"))),b)};sl.appendChild(b)}}
  $("qtext").innerHTML=q.q+(q.f?' <span class="flag" title="Rule or number to double-check against the current source">CHECK</span>':"");
  const qb=$("qbody");qb.classList.remove("pop");void qb.offsetWidth;qb.classList.add("pop");
  $("feedback").hidden=true;$("next").hidden=true;$("check").hidden=t==="single";$("check").disabled=true;
  if(t==="single")renderSingle(q);else if(t==="multi")renderMulti(q);else if(t==="match")renderMatch(q);else renderLabel(q);
- hud();clearInterval(tick);$("timer").textContent="";$("timer").classList.remove("low");
+ saveSpot();hud();clearInterval(tick);$("timer").textContent="";$("timer").classList.remove("low");
  if(secs){left=t==="single"?secs:secs*2;draw();tick=setInterval(()=>{left--;draw();if(left<=0){clearInterval(tick);submit(true)}},1000)}}
 function draw(){const m=Math.floor(Math.max(left,0)/60),s=Math.max(left,0)%60;$("timer").textContent=m+":"+String(s).padStart(2,"0");$("timer").classList.toggle("low",left<=10)}
 
@@ -466,7 +533,7 @@ function grade(q,st,timedOut){const t=typeOf(q);
  if(t==="match"){const ok=!timedOut&&q.pairs.every((_,k)=>st.map[k]===k);return{ok,map:{...st.map}}}
  if(t==="label"){const ok=!timedOut&&q.slots.every((s,k)=>st.fill[k]!==undefined&&q.vals[st.fill[k]]===s[1]);return{ok,fill:{...st.fill}}}}
 
-function submit(timedOut){if(res[i])return;clearInterval(tick);const q=set[i],t=typeOf(q);const r=grade(q,state,timedOut);res[i]=r;
+function submit(timedOut){if(res[i])return;clearInterval(tick);const q=set[i],t=typeOf(q);const r=grade(q,state,timedOut);res[i]=r;saveSpot();
  $("area").querySelectorAll("button").forEach(b=>b.disabled=true);$("check").hidden=true;
  let gain=0;if(r.ok){run++;bestRun=Math.max(bestRun,run);gain=10+(run>=3?5*Math.min(run-2,4):0);xp+=gain}else run=0;
  if(mode==="practice"){mark(q,r);
@@ -493,17 +560,16 @@ function answerText(q){const t=typeOf(q);
 $("next").onclick=()=>{if(i<set.length-1){i++;show();window.scrollTo({top:0,behavior:motion?"smooth":"auto"})}else finish()};
 
 /* ---------- results ---------- */
-function finish(){$("quiz").hidden=true;$("results").hidden=false;window.scrollTo(0,0);
+function finish(){clearSpot();$("quiz").hidden=true;$("results").hidden=false;window.scrollTo(0,0);
  let right=0;const by={};set.forEach((q,n)=>{by[q.t]=by[q.t]||[0,0];by[q.t][1]++;if(res[n].ok){right++;by[q.t][0]++}});
  const pct=Math.round(right/set.length*100);
  const p=profile();if(pct>p.best&&set.length>=10)store("a2l-best",pct);store("a2l-xp",p.xp+xp);
  let days=liveDays(p);if(p.last!==today()){days=days+1;store("a2l-days",days);store("a2l-last",today())}
  $("r-xp").textContent="+"+xp;$("r-streak").textContent=bestRun;$("r-days").textContent=days;
  const ring=$("ring");ring.style.setProperty("--c",pct>=70?"var(--good)":"var(--bad)");
- countUp(pct,v=>{$("score").textContent=v+"%";ring.style.setProperty("--p",v)});
+ const reveal=()=>{countUp(pct,v=>{$("score").textContent=v+"%";ring.style.setProperty("--p",v)});if(pct>=70)setTimeout(()=>celebrate(8),300)};
  const pt=$("passtag");pt.textContent=pct>=70?`Pass · ${right} of ${set.length}`:`Keep studying · ${right} of ${set.length}`;pt.className="pass "+(pct>=70?"ok":"no");
  const pool=pct>=85?CHEERS.hi:pct>=70?CHEERS.mid:CHEERS.lo;$("cheer").textContent=pool[Math.floor(Math.random()*pool.length)];
- if(pct>=70)setTimeout(()=>celebrate(8),300);
  const rn=$("rnote");rn.hidden=!full;rn.className="rnote";
  if(full){const runs=readyRuns();
   if(pct>=READY_PCT){runs.push({d:today(),p:pct});store("a2l-ready",JSON.stringify(runs.slice(-READY_RUNS)));
@@ -511,16 +577,31 @@ function finish(){$("quiz").hidden=true;$("results").hidden=false;window.scrollT
    else rn.innerHTML=`<b>Test-day check: ${runs.length} of ${READY_RUNS}</b>That one counts. One more full timed exam at ${READY_PCT}% or better and you're ready.`}
   else rn.innerHTML=`<b>Full exam: ${pct}%</b>${READY_PCT}% or better counts toward test-day ready. Retry the misses, read the red topics, then run it again.`}
  drawReady();
- ping(pct,right,by);
+ ping(pct,right,by);logRun(pct,right);
+ const pv=set.length>=10?readJ(HIST,[]).slice(1).find(h=>h.n>=10):null,prev=pv?pv.pct:null;
  if(set.length>=10){if(!store("a2l-first"))store("a2l-first",pct);store("a2l-runs",(+store("a2l-runs")||0)+1)}
- lastRun={pct,right,n:set.length,by,missed:set.filter((q,n)=>!res[n].ok).length};
+ lastRun={pct,right,n:set.length,by,prev,missed:set.filter((q,n)=>!res[n].ok).length};
  const unlocked=store("a2l-sr")==="1";$("fb").hidden=unlocked;$("sr").hidden=true;if(unlocked)drawReport();
  $("bytopic").innerHTML=Object.keys(T).filter(k=>by[k]).map(k=>{const[r,n]=by[k],v=Math.round(r/n*100);return`<div class="t"><span>${T[k]}</span><span>${r}/${n}</span></div><div class="m"><i data-w="${v}" style="background:var(${v>=70?"--good":"--bad"})"></i></div>${v<70&&typeof R!=="undefined"&&R[k]?`<div class="r">Read: ${R[k]}</div>`:""}`}).join("");
  requestAnimationFrame(()=>$("bytopic").querySelectorAll("i[data-w]").forEach(el=>el.style.width=el.dataset.w+"%"));
  const missed=set.filter((q,n)=>!res[n].ok);$("retryMissed").hidden=!missed.length;
  $("retryMissed").onclick=()=>(full=false,build(shuffle(missed.map(m=>Q.find(x=>x.q===m.q)))));
  $("review").innerHTML=set.map((q,n)=>{const ok=res[n].ok;return`<details ${ok?"":"open"}><summary><span class="verdict ${ok?"ok":"no"}" style="display:inline">${ok?"✓":"✗"}</span> ${q.q}</summary><p class="explain"><strong>Answer:</strong> ${answerText(q)}</p>${!ok&&typeOf(q)==="single"&&res[n].pick>=0?`<p class="explain">You picked: ${q.o[res[n].pick]}</p>`:""}<p class="explain">${q.e}</p>${ok?"":readFor(q)}</details>`}).join("");
- drawProfile()}
+ drawProfile();
+ if(store("a2l-email")||store("a2l-remind")){$("results").classList.remove("locked");reveal()}
+ else{$("results").classList.add("locked");gateReveal=reveal;$("gt-nm").value=store("a2l-name")||""}}
+
+/* ---------- email gate: posts name + email to the A2L Course Feedback form, then shows the score ---------- */
+let gateReveal=null;
+$("gate").onsubmit=e=>{e.preventDefault();
+ const nm=$("gt-nm").value.trim(),em=$("gt-em").value.trim(),er=$("gt-er");
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){er.textContent=em?"That email doesn't look right. Check it and try again.":"Put in your email to see your score.";er.hidden=false;$("gt-em").focus();return}
+ er.hidden=true;
+ const f=new URLSearchParams({"entry.2048055631":nm,"entry.1503156930":em});
+ try{fetch(FB_URL,{method:"POST",mode:"no-cors",body:f}).catch(()=>{})}catch(err){}
+ store("a2l-email","1");if(nm)store("a2l-name",nm);
+ $("fb-nm").value=nm;$("fb-em").value=em;
+ $("results").classList.remove("locked");window.scrollTo(0,0);if(gateReveal){gateReveal();gateReveal=null}};
 
 /* ---------- feedback form -> unlocks Unk's Service Report ----------
    Posts to Shameen's "A2L Course Feedback" Google Form. Once sent on this device, the report shows after every run. */
@@ -557,7 +638,7 @@ function drawReport(){const r=lastRun;if(!r)return;const box=$("sr");box.hidden=
  const fix=[...low,...mid].slice(0,2);
  const rep=fix.map(t=>`<li><span>Read up on <b>${t.n}</b>${typeof R!=="undefined"&&R[t.k]?`: ${R[t.k]}`:""}.</span></li>`);
  rep.push(r.missed?`<li><span>Retry the ${r.missed} you missed. Then run a fresh test.</span></li>`:`<li><span>Run a full timed exam: Exam mode, 60 s, 50 questions.</span></li>`);
- const first=+store("a2l-first")||r.pct,split=r.pct-first,runs=+store("a2l-runs")||1;
+ const full10=r.n>=10,prevP=r.prev!=null&&r.prev!==""?+r.prev:null,split=prevP==null?0:r.pct-prevP,runs=+store("a2l-runs")||1;
  const back=new Date(Date.now()+3*864e5),DAYS=["SUN","MON","TUE","WED","THU","FRI","SAT"],DAYW=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
  const rd=readyRuns(),on=rd.length>=READY_RUNS,nm=store("a2l-name");
  const d=new Date(),tk=String(Math.abs((d.getTime()/6e4|0)%10000)).padStart(4,"0");
@@ -565,15 +646,15 @@ function drawReport(){const r=lastRun;if(!r)return;const box=$("sr");box.hidden=
  <header class="th"><h3><small>HVAC UNK · A2L PREP</small>Service Report</h3><div class="no">TICKET #${tk}<br>${d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}).toUpperCase()}</div></header>
  <div class="plate"><div><small>Unit (that's you)</small><b>${nm?nm.replace(/[<>&"]/g,""):"You"}</b></div><div><small>This run</small><b>${r.pct}% · ${r.right} of ${r.n}</b></div><div><small>Runs on record</small><b>${runs}</b></div><div><small>Pass line</small><b>70%</b></div></div>
  <section class="sec"><h4>Gauge readings <i>by topic, this run</i></h4><div class="gauges">${tops.map(gauge).join("")}</div></section>
- <section class="sec"><h4>Delta T <i>first run vs. this one</i></h4><div class="split"><div class="lcd"><small>THIS RUN</small>${r.pct}%</div><span class="op">−</span><div class="lcd"><small>FIRST</small>${first}%</div><span class="op">=</span><div class="lcd res"><small>SPLIT</small>${split>0?"+":""}${split}</div></div>
-  <p class="small">${runs<2?"First reading on record. Run another test and I'll show your split.":split>=15?`A ${split}° split means the system's doing its job. Keep the airflow going.`:split>0?"Climbing. Keep after the low topics and the split will open up.":"No gain yet. Don't just rerun it: read the low topics first, then test."}</p></section>
+ <section class="sec"><h4>Delta T <i>last test vs. this one</i></h4>${!full10?`<p class="small">This was a retry of ${r.n} question${r.n>1?"s":""}, so no split. Splits only compare full tests of 10 or more.</p>`:prevP==null?`<p class="small">First reading on record. Run another test and I'll show your split.</p>`:`<div class="split"><div class="lcd"><small>THIS RUN</small>${r.pct}%</div><span class="op">−</span><div class="lcd"><small>LAST TEST</small>${prevP}%</div><span class="op">=</span><div class="lcd res"><small>SPLIT</small>${split>0?"+":""}${split}</div></div>
+  <p class="small">${split>=10?`A ${split}° rise since your last test. The system's doing its job.`:split>0?"Climbing. Keep after the low topics.":split===0?"Holding steady. Read the low topics to push it higher.":r.pct>=85?"A little down from last time, but still well over the pass line. Different questions each test, so some swing is normal.":"Down from last time. Read the low topics first, then test."}</p>`}</section>
  <section class="sec"><h4>Diagnosis</h4><div class="say"><div class="av">U</div><p>${dx}</p></div></section>
  <section class="sec"><h4>Recommended repair</h4><ol class="rep">${rep.join("")}</ol>${r.missed?`<button class="btn" type="button" id="sr-retry">Retry my ${r.missed} misses</button>`:""}</section>
  <section class="sec"><h4>Return visit</h4><div class="ret"><div class="cal"><small>${DAYS[back.getDay()]}</small><b>${back.getDate()}</b></div><p>${r.missed?`Come back ${DAYW[back.getDay()]} and retry only what you missed. If it sticks after a few days, it'll stick on test day.`:`Come back ${DAYW[back.getDay()]} and run a fresh set. A clean run twice, a few days apart, means it stuck.`}</p></div></section>
  <section class="sec"><h4>Cleared for test day?</h4><div class="tagrow"><div class="htag${on?" on":""}">${on?"Cleared":"Not yet"}</div><div><p>${on?"Two full timed exams at 85% or better. Go book the real test.":"Two full timed exams at 85% or better and this tag turns green."}</p><div class="dots">${Array.from({length:READY_RUNS},(_,k)=>rd[k]?`<i class="hit">${rd[k].p}</i>`:`<i>${k+1}</i>`).join("")}</div></div></div>
   <p style="margin:0">Keep after it. <span class="sign">— Unk</span></p></section></article>`;
  const rt=$("sr-retry");if(rt)rt.onclick=()=>$("retryMissed").click()}
-$("again").onclick=()=>{$("results").hidden=true;$("setup").hidden=false;drawProfile();window.scrollTo(0,0)};
+$("again").onclick=()=>{$("results").hidden=true;$("setup").hidden=false;drawProfile();drawHist();window.scrollTo(0,0)};
 
 /* ---------- little rewards ---------- */
 function countUp(to,cb){if(!motion){cb(to);return}let v=0;const step=()=>{v=Math.min(to,v+Math.max(1,Math.ceil(to/30)));cb(v);if(v<to)requestAnimationFrame(step)};step()}
@@ -588,5 +669,6 @@ function loop(){ctx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>
  raf=parts.length?requestAnimationFrame(loop):0;if(!raf)ctx.clearRect(0,0,innerWidth,innerHeight)}
 </script>
 <script src="../assets/motion.js" defer></script>
+<script src="../assets/readaloud.js" defer></script>
 </body>
 </html>
