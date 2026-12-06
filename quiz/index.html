@@ -416,13 +416,17 @@ drawReady();
 drawProfile();
 /* finish alert: sends score, mode, size and topics (no name, no email) to Shameen's "Quiz finished" Google Form */
 function ping(pct,right,by){try{
- const m=(mode==="exam"?"Exam":"Practice")+(secs?`, ${secs}s timer`:", no timer")+(full?", full exam":"")+(pick.length?", lesson quiz":"");
+ const m=(mode==="exam"?"Exam":"Practice")+(secs?`, ${secs}s timer`:", no timer")+(full?", full exam":"")+(LESSON?`, lesson ${LESSON} quiz`:pick.length?", lesson quiz":"");
  const f=new URLSearchParams({"entry.494636071":pct+"%","entry.314842871":m,"entry.579923746":`${right} of ${set.length}`,"entry.561322288":Object.keys(by).sort((a,b)=>by[a][0]/by[a][1]-by[b][0]/by[b][1]).map(k=>`${T[k]} ${by[k][0]}/${by[k][1]}`).join(", ")});
  fetch("https://docs.google.com/forms/d/e/1FAIpQLSeahDRcETTlqqJd2WS43iuahmCzZV405wTOeWf60nfAXP0WVw/formResponse",{method:"POST",mode:"no-cors",body:f}).catch(()=>{})}catch(e){}}
 /* ?topics=tools,service limits the round to those topics (lesson pages link here) */
 const pick=(new URLSearchParams(location.search).get("topics")||"").split(",").filter(k=>T[k]);
-const POOL=pick.length?Q.filter(q=>pick.includes(q.t)):Q;
-if(pick.length)$("topiclist").insertAdjacentHTML("beforebegin",`<p class="small">Lesson quiz: only these topics. <a href="./">Use all topics</a></p>`);
+/* ?lesson=2 limits the round to the questions that lesson teaches (each question's l:) */
+const LQ=Q.filter(q=>[].concat(q.l||[]).includes(+new URLSearchParams(location.search).get("lesson")));
+const LESSON=LQ.length?+new URLSearchParams(location.search).get("lesson"):0;
+const PART=LESSON||pick.length;
+const POOL=LESSON?LQ:pick.length?Q.filter(q=>pick.includes(q.t)):Q;
+if(PART)$("topiclist").insertAdjacentHTML("beforebegin",LESSON?`<p class="small">Lesson ${LESSON} quiz: only what that lesson teaches. <a href="./">Use all topics</a></p>`:`<p class="small">Lesson quiz: only these topics. <a href="./">Use all topics</a></p>`);
 const counts={};POOL.forEach(q=>counts[q.t]=(counts[q.t]||0)+1);
 $("topiclist").innerHTML=Object.keys(T).filter(k=>counts[k]).map(k=>`<span>${T[k]}</span><span>${counts[k]} q</span>`).join("");
 
@@ -468,7 +472,7 @@ function drawHist(){const seen=readJ(SEEN,{}),fresh=POOL.filter(q=>!seen[q.q]).l
  $("hist").hidden=!h.length;
  $("hist-list").innerHTML=h.map(r=>{const d=new Date(r.at);return`<li><span>${d.toLocaleDateString("en-US",{month:"short",day:"numeric"})} ${d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})} · ${r.full?"Full exam":r.mode==="exam"?"Exam":"Practice"} · ${r.n} q</span><b class="${r.pct>=70?"ok":"no"}">${r.right}/${r.n} · ${r.pct}%</b></li>`}).join("")}
 drawHist();
-$("start").onclick=()=>{full=mode==="exam"&&secs>0&&count>=50&&!pick.length;build(freshPick(count))};
+$("start").onclick=()=>{full=mode==="exam"&&secs>0&&count>=50&&!PART;build(freshPick(count))};
 
 function hud(){$("h-streak").textContent="🔥 "+run;$("h-xp").textContent="⚡ "+xp+" XP";
  $("dots").innerHTML=set.map((_,n)=>{let c=n===i?"now":"";if(res[n])c=mode==="practice"?(res[n].ok?"ok":"no"):"done";return`<i class="${c}"></i>`}).join("")}
