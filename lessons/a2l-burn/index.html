@@ -381,8 +381,8 @@ h3.sub{font:700 1.2rem var(--display);text-transform:uppercase;letter-spacing:.0
     </ol>
   </div>
 
-  <a class="go" href="../../quiz/?topics=basics,oil,fire">Take the lesson quiz</a>
-  <p class="src">Quiz covers: safety class basics, refrigerant names, oil and acid, and burning and limits. Missed ones link back to the reading.</p>
+  <a class="go" href="../../quiz/?lesson=2">Take the lesson quiz</a>
+  <p class="src">Quiz covers only this lesson: safety classes, refrigerant names, oil and acid, LFL and RCL. Missed ones link back to the reading.</p>
 
   <p class="src">Sources to check: ANSI/ASHRAE Standard 34 and ISO 817 (designations, safety classes, flammability test), ASTM E681, your compressor maker's oil handling bulletin (open time, oil type, acid test). Items marked <span class="check">CHECK</span> are still being confirmed. Rules and standards change, so always follow the equipment maker's instructions and your local code. Study aid only.</p>
 </article>
@@ -411,5 +411,6 @@ function wire(id,set){document.getElementById(id).addEventListener("click",e=>{c
 wire("bL",v=>l=v);wire("bN",v=>n=v);draw()})();
 </script>
 <script src="../../assets/motion.js" defer></script>
+<script src="../../assets/readaloud.js" data-read="article" defer></script>
 </body>
 </html>
