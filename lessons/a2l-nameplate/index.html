@@ -210,7 +210,7 @@ svg .hot:focus-visible circle{stroke:var(--amber);stroke-width:4}
     <p class="why">The year on the plate tells you which rules apply. Tap a year, then the rule that goes with it.</p>
     <div class="ym"><div class="col" id="ymY"></div><div class="col" id="ymR"></div></div>
     <p class="ymsg" id="ymMsg" aria-live="polite">0 of 5 matched</p>
-    <p class="src">Dates as of Oct 2026. EPA keeps adjusting these rules, so check EPA's site before telling a customer. The 2026 items are flagged CHECK.</p>
+    <p class="src">Dates checked against EPA's site in Dec 2026. EPA keeps adjusting these rules, so check EPA's site before telling a customer.</p>
   </div>
 
   <h2><span class="n">2</span>Spot the A2L markings</h2>
@@ -304,7 +304,7 @@ pick.addEventListener("click",e=>{const b=e.target.closest("button");if(b)showP(
 showP(0);
 
 /* Year match: tap a year, then its rule. Years stay in order; rules are shuffled. */
-const YM=[["2020","AIM Act passes. EPA starts phasing down HFCs like R-410A."],["2025","New home and light commercial AC must be under 700 GWP. Hello, R-454B and R-32."],["2026","EPA leak repair rules reach systems with 15 lb or more of HFC or a substitute over 53 GWP. (CHECK)"],["May 2026","EPA lets leftover R-410A units made before 2025 still be installed. (CHECK)"],["2036","HFC production and import down 85% from the starting level."]];
+const YM=[["2020","AIM Act passes. EPA starts phasing down HFCs like R-410A."],["2025","New home and light commercial AC must be under 700 GWP. Hello, R-454B and R-32."],["2026","EPA leak repair rules start for systems with 15 lb or more of HFC or a substitute over 53 GWP. Home AC is exempt."],["May 2026","EPA lets leftover R-410A units made before 2025 still be installed."],["2036","HFC production and import down 85% from the starting level."]];
 const yY=document.getElementById("ymY"),yR=document.getElementById("ymR"),yMsg=document.getElementById("ymMsg");
 const order=YM.map((_,k)=>k).sort(()=>Math.random()-.5);
 yY.innerHTML=YM.map((m,k)=>`<button type="button" data-k="${k}">${m[0]}</button>`).join("");
