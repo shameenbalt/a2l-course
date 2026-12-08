@@ -173,6 +173,10 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .hist li{display:flex;justify-content:space-between;gap:8px;font-size:.92rem;border-top:1px solid var(--line);padding-top:6px}
 .hist li b{font-variant-numeric:tabular-nums}.hist li b.ok{color:var(--good)}.hist li b.no{color:var(--bad)}
 /* save my place */
+.fr-note{border:2px solid #a6461f;border-left-width:10px;border-radius:10px;padding:12px 14px;margin:0;display:flex;flex-direction:column;gap:2px}
+.fr-note b{font:800 1.25rem/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:#a6461f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fr-note b{color:#e08a5f}}
+:root[data-theme="dark"] .fr-note b{color:#e08a5f}
 .resume{border:2px solid var(--flame,#e0702f);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;margin:6px 0 4px}
 .resume p{margin:0;display:flex;flex-direction:column;gap:2px}.resume span{color:var(--muted);font-size:.95rem}
 /* email gate: score shows after an email is given (once per device) */
@@ -270,6 +274,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
   </header>
 
   <section id="setup" class="card">
+    <p class="fr-note" id="fr-note" hidden><b>Founding reader</b><span>Thanks for being one of the first on HVAC Pipeline. Finish any test (10 questions is fine), claim your Tech Card, and it gets the Founding Reader stamp.</span></p>
     <div class="resume" id="resume" hidden>
       <p><b>🔧 Job on hold</b><span id="resume-txt"></span></p>
       <button class="btn" id="resume-go">Back to the job</button>
@@ -440,7 +445,7 @@ drawReady();
 drawProfile();
 /* finish alert: sends score, mode, size and topics to Shameen's "Quiz finished" Google Form. The mode box also carries this phone's tag and first name (no email), so rows match the Feedback sheet */
 function ping(pct,right,by){try{
- const m=(mode==="exam"?"Exam":"Practice")+(secs?`, ${secs}s timer`:", no timer")+(full?", full exam":"")+(pick.length?", lesson quiz":"")+` · TAG ${TAG}`+(store("a2l-name")?` · ${store("a2l-name")}`:"");
+ const m=(mode==="exam"?"Exam":"Practice")+(secs?`, ${secs}s timer`:", no timer")+(full?", full exam":"")+(pick.length?", lesson quiz":"")+` · TAG ${TAG}`+(store("a2l-founding")?" · FOUNDING":"")+(store("a2l-name")?` · ${store("a2l-name")}`:"");
  const f=new URLSearchParams({"entry.494636071":pct+"%","entry.314842871":m,"entry.579923746":`${right} of ${set.length}`,"entry.561322288":Object.keys(by).sort((a,b)=>by[a][0]/by[a][1]-by[b][0]/by[b][1]).map(k=>`${T[k]} ${by[k][0]}/${by[k][1]}`).join(", ")});
  fetch("https://docs.google.com/forms/d/e/1FAIpQLSeahDRcETTlqqJd2WS43iuahmCzZV405wTOeWf60nfAXP0WVw/formResponse",{method:"POST",mode:"no-cors",body:f}).catch(()=>{})}catch(e){}}
 /* ?topics=tools,service limits the round to those topics (lesson pages link here) */
@@ -619,6 +624,14 @@ function finish(){clearSpot();$("quiz").hidden=true;$("results").hidden=false;wi
 const TAG=store("a2l-tag")||(()=>{const t=String(10000+Math.floor(Math.random()*90000));store("a2l-tag",t);return t})();
 (()=>{const u=new URL(location.href),r=(u.searchParams.get("ref")||"").replace(/\D/g,"").slice(0,5);
  if(r){if(r!==TAG&&!store("a2l-ref"))store("a2l-ref",r);u.searchParams.delete("ref");history.replaceState(null,"",u.pathname+u.search+u.hash)}})();
+/* Founding readers: the first HVAC Pipeline subscribers get a link with ?fr=pipeline.
+   That link marks this phone (a2l-founding) and the card gets a copper FOUNDING READER ribbon.
+   The link only works through FR_END, so later readers can't pick it up from an old email. */
+const FR_END="2026-12-31";
+(()=>{const u=new URL(location.href),f=u.searchParams.get("fr");
+ if(f!==null){if(f==="pipeline"&&today()<=FR_END&&!store("a2l-founding"))store("a2l-founding",today());u.searchParams.delete("fr");history.replaceState(null,"",u.pathname+u.search+u.hash)}})();
+const FOUNDING=!!store("a2l-founding");
+if(FOUNDING){$("fr-note").hidden=false;if(store("a2l-card"))$("fr-note").querySelector("span").textContent="Thanks for being one of the first on HVAC Pipeline. Finish any test and your Tech Card gets the Founding Reader stamp."}
 /* Entry ids for the new Feedback form questions. Blank = not on the form yet, so the answer is folded into the name box instead. */
 const CARD_IDS={tag:"",role:"",city:"",shop:"",src:"",nl:""};
 const NL_YES="Yes, send me HVAC Pipeline";
@@ -631,7 +644,8 @@ function gateMode(locked){const c=readCard()||{},ref=store("a2l-ref");
  $("gt-lead").textContent=locked?"Your score, your topics and a wallet card with your best score and tag number. You only do this once on this phone.":"Put your name on a wallet card with your best score and tag number. Save it or send it to a buddy.";
  $("gt-req").hidden=!locked;$("gt-skip").hidden=locked;$("gt-go").textContent=locked?"Show my score and card":"Make my card";
  $("gt-nm").value=c.nm||store("a2l-name")||"";$("gt-city").value=c.city||"";$("gt-shop").value=c.shop||"";
- $("gt-heard").hidden=!!ref;$("gt-ref").hidden=!ref;if(ref)$("gt-ref").textContent=`Sent by tag ${ref}. Nice.`}
+ $("gt-heard").hidden=!!ref||FOUNDING;$("gt-ref").hidden=!ref&&!FOUNDING;if(ref)$("gt-ref").textContent=`Sent by tag ${ref}. Nice.`;
+ if(FOUNDING){$("gt-ref").textContent="Founding reader of HVAC Pipeline. Your card gets the stamp.";$("gt-nl").closest("label").hidden=true}}
 $("tc-claim").onclick=()=>{gateMode(false);$("results").classList.add("claim");$("tc-claim").hidden=true;$("results").scrollIntoView({block:"start",behavior:motion?"smooth":"auto"});$("gt-nm").focus({preventScroll:true})};
 $("gt-skip").onclick=()=>{$("results").classList.remove("claim");$("tc-claim").hidden=false};
 function withExtras(f,nameKey,nm,x){/* x = {tag, role, ...}: each goes to its own question if it has an id, else into the name box */
@@ -645,7 +659,7 @@ $("gate").onsubmit=e=>{e.preventDefault();
  if(!locked&&!nm){er.textContent="Put your first name on it.";er.hidden=false;$("gt-nm").focus();return}
  er.hidden=true;
  const ref=store("a2l-ref"),card={nm,role:gtRole,city:v("gt-city"),shop:v("gt-shop"),at:(readCard()||{}).at||today()};
- const f=withExtras(new URLSearchParams({"entry.1503156930":em}),"entry.2048055631",nm,{tag:TAG,role:card.role,city:card.city,shop:card.shop,src:ref?"TAG "+ref:gtSrc,nl:$("gt-nl").checked?NL_YES:""});
+ const f=withExtras(new URLSearchParams({"entry.1503156930":em}),"entry.2048055631",nm,{tag:TAG,role:card.role,city:card.city,shop:card.shop,src:FOUNDING?"HVAC Pipeline (founding)":ref?"TAG "+ref:gtSrc,nl:!FOUNDING&&$("gt-nl").checked?NL_YES:""});
  try{fetch(FB_URL,{method:"POST",mode:"no-cors",body:f}).catch(()=>{})}catch(err){}
  store("a2l-email","1");if(nm)store("a2l-name",nm);if(nm)store("a2l-card",JSON.stringify(card));
  $("fb-nm").value=nm;if(em)$("fb-em").value=em;
@@ -658,7 +672,7 @@ async function drawCard(){const c=readCard(),box=$("tc");
  if(!c){box.hidden=true;$("tc-claim").hidden=false;return}
  $("tc-claim").hidden=true;
  try{await Promise.all(["800 60px 'Barlow Condensed'","700 40px 'Barlow Condensed'","500 26px 'IBM Plex Mono'","700 30px 'IBM Plex Mono'"].map(x=>document.fonts.load(x)))}catch(e){}
- const W=1050,H=660,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
+ const W=1050,H=FOUNDING?740:660,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
  const D="'Barlow Condensed','Arial Narrow',sans-serif",M="'IBM Plex Mono',ui-monospace,monospace";
  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
  const fit=(t,font,max)=>{let s=parseInt(font.match(/(\d+)px/)[1]);do{g.font=font.replace(/\d+px/,s+"px");s-=2}while(g.measureText(t).width>max&&s>20);};
@@ -675,11 +689,14 @@ async function drawCard(){const c=readCard(),box=$("tc");
  const cells=[["BEST SCORE",best?best+"%":"–"],["FULL EXAMS 85%+",`${rd} of ${READY_RUNS}`],["ISSUED",c.at||today()]];
  cells.forEach(([k,val],n)=>{const x=48+n*318;g.strokeStyle="#d2d8db";g.lineWidth=3;rr(x,372,296,150,14);g.stroke();
   g.fillStyle="#5a666c";g.font=`500 22px ${M}`;g.fillText(k,x+20,410);g.fillStyle=n===0&&best>=70?"#1a7f4b":"#1b2124";g.font=`800 ${n===2?52:72}px ${D}`;g.fillText(val,x+20,n===2?490:498)});
+ if(FOUNDING){/* copper ribbon, full width, so it reads at arm's length and doesn't fight the status stamp */
+  g.fillStyle="#a6461f";g.fillRect(0,548,W,104);g.fillStyle="#fff";g.font=`800 52px ${D}`;g.fillText("★ FOUNDING READER",48,617);
+  g.textAlign="right";g.font=`500 22px ${M}`;g.fillText("HVAC PIPELINE",W-48,592);g.font=`700 28px ${M}`;g.fillText("DEC 2026",W-48,630);g.textAlign="left"}
  g.save();g.translate(W-190,232);g.rotate(-.18);const st=ready?"TEST-DAY READY":"IN TRAINING",sc=ready?"#1a7f4b":"#c26a00";
  g.strokeStyle=sc;g.lineWidth=6;g.font=`800 40px ${D}`;const sw=g.measureText(st).width+40;rr(-sw/2,-36,sw,64,10);g.stroke();g.fillStyle=sc;g.textAlign="center";g.fillText(st,0,14);g.restore();
  g.fillStyle="#fff";g.font=`500 21px ${M}`;g.fillText("shameenbalt.github.io/a2l-course",48,H-26);g.textAlign="right";g.fillStyle="#c9d1d5";g.fillText("Practice only. Not an EPA or ESCO card.",W-48,H-26);
  g.restore();
- const url=cv.toDataURL("image/png"),alt=`A2L practice card for ${c.nm}: best score ${best}%, tag ${TAG}`;
+ const url=cv.toDataURL("image/png"),alt=`A2L practice card for ${c.nm}${FOUNDING?", HVAC Pipeline founding reader":""}: best score ${best}%, tag ${TAG}`;
  box.innerHTML=`<img alt="${alt.replace(/"/g,"")}" src="${url}"><div class="row"><button class="btn ghost" type="button" id="tc-save">Save card</button><button class="btn" type="button" id="tc-send">Text a buddy</button></div><p class="small">Your buddy's link carries your tag, so I can see who you brought in. <a href="#" id="tc-edit">Fix my card</a></p>`;
  box.hidden=false;
  $("tc-save").onclick=async()=>{try{const blob=await (await fetch(url)).blob(),file=new File([blob],"a2l-tech-card.png",{type:"image/png"});
