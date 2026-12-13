@@ -15,6 +15,7 @@ Shameen is learning to build with Claude. Explain each step in plain words, keep
 - `tools/recovery-tank/`: recovery cylinder fill check. Typed-in WC, TW, scale (lb + oz), psig, test date. Stop point = TW + lower of 80% WC and 80% of volume at 130°F (liquid density table in the page). Drawn example stamp and scale with made-up numbers. Warnings: overfill, liquid full, psig, A2L tank, retest, mixing.
 - `tools/pt-chart/`: "Snap the bottle" PT chart. Photo of the cylinder label is read in the browser with Tesseract.js (jsDelivr, loads on first photo) to find the refrigerant name; tap chips as backup. PT data (bubble/dew every 5°F, -40 to 150°F) was computed with CoolProp 8.0 and is inlined. Quick psig to sat temp and temp to psig lookup. Last pick in localStorage (`a2l-pt-ref`).
 - `cheat-sheet/`, `words/` (glossary), `about/`: reference pages. `assets/nav.css` is the shared menu. `assets/jobsite.css` + `assets/jobsite.js` hold the shared lesson look (header, LCDs, hang tags, reading gauge). `assets/motion.css` + `assets/motion.js` (on every page) add the scroll flip-in, 3D tilt, press and scene motion. `assets/readaloud.js` adds a "Read it to me" button (phone's built-in voice) to lessons, the guide (`data-read="article"`) and each quiz question. `assets/img/hero-van-*.jpg` is the home header: Shameen's own van photo in blue tint, serial blurred.
+- `SPEC.md`: what must not break, plus the checks to run before pushing. Read it before any change.
 - `DESIGN.md`: colors, fonts, layout, reusable pieces and the publish checklist. Read it before building or changing a page.
 - `CHECKS.md`: every fact still to confirm. Add new CHECK items there.
 
@@ -22,6 +23,7 @@ The site is plain HTML, CSS and JavaScript with no build step. Keep it that way 
 
 ## Rules
 
+- **Read SPEC.md first:** before editing anything, read `SPEC.md`. It lists what must not break (quiz flow, Tech Card step, tags and sheet formats, Founding Reader link). Run its checks before you push, and update it in the same PR when you change one of those on purpose.
 - **Keep out:** anything from Shameen's employer, including customer, building and site names, unit tags, serial numbers, work orders, coworker names, and company forms or photos.
 - **No copied course material:** don't copy ESCO or any other publisher's questions, text, or manufacturer manual pages. Write original questions in plain words, and link to sources instead of copying them.
 - **Facts:** use public sources (EPA, ASHRAE 15/15.2/34, UL 60335-2-40/-2-89, DOT CFR 49). Mark anything not yet confirmed with `f:1` or a CHECK note, and tell Shameen. Rules change, so put a date on rule claims.
