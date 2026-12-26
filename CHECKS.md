@@ -3,15 +3,12 @@
 Facts on the site that still need to be confirmed against an official source.
 When one is confirmed, remove the CHECK flag everywhere it appears (quiz `f:1`, page `CHECK` tags) and move it to "Confirmed" with the source and date.
 
-Last updated: 2026-11-09
+Last updated: 2026-12-06
 
 ## Rules and dates (EPA)
 
 | # | Claim | Where it appears | Confirm with |
 |---|---|---|---|
-| 1 | New home and light commercial AC made from Jan 1, 2025 must be under 700 GWP | Guide, cheat sheet, Lesson 3, quiz | EPA Technology Transitions rule |
-| 2 | May 2026: EPA removed the Jan 1, 2026 install deadline for R-410A equipment made before 2025 | Guide, cheat sheet, Lesson 3 year game, quiz | EPA final rule (May 2026) |
-| 3 | Jan 1, 2026: leak repair rules cover systems with 15 lb or more of an HFC or substitute over 53 GWP (includes R-454B, R-32) | Cheat sheet, Lesson 3 year game | EPA Emissions Reduction and Reclamation rule (AIM Act subsection h) |
 | 4 | GWP values: R-410A about 2,088, R-454B about 466, R-32 about 675 (AR4) | Guide, cheat sheet, quiz | EPA SNAP / Technology Transitions tables |
 | 5 | EPA 608 still covers A2L work; EPA has no separate A2L card | Guide, quiz | EPA Section 608 pages |
 
@@ -66,4 +63,8 @@ Last updated: 2026-11-09
 
 ## Confirmed
 
-(none yet)
+| # | Claim | Source | Confirmed |
+|---|---|---|---|
+| 1 | New home and light commercial AC made or imported from Jan 1, 2025 must be under 700 GWP | EPA, Technology Transitions HFC restrictions by sector (page updated 2026-08-28): https://www.epa.gov/climate-hfcs-reduction/technology-transitions-hfc-restrictions-sector | 2026-12-06 |
+| 2 | May 26, 2026 final rule: no install deadline for home and light commercial systems whose parts were all made or imported before Jan 1, 2025 | Same EPA sector page (install column) | 2026-12-06 |
+| 3 | From Jan 1, 2026, leak repair rules cover appliances with 15 lb or more of an HFC or substitute; substitutes at 53 GWP or below are not covered; home and light commercial AC and heat pumps are exempt | EPA leak repair fact sheet (2026-01-13): https://www.epa.gov/system/files/documents/2026-01/er-r-fact-sheet-leak-repair-2026-01-13_1.pdf | 2026-12-06 |
