@@ -20,17 +20,17 @@ After any change, walk the checks at the bottom.
 ## 2. Claim your Tech Card (finish step)
 
 - The first time a phone finishes a test, the score stays hidden until the form is sent. Email is required to see it. After that (`a2l-email` or `a2l-remind` set), the score shows right away.
-- Form fields: first name, email, role chips, city, shop or school, "who sent you" chips, HVAC Pipeline opt-in checkbox.
-- If the phone came from a buddy's link (`a2l-ref`), "who sent you" is hidden and filled with that tag. Founding readers also skip it and the opt-in.
+- Form fields: first name, email, role chips, city, shop or school and "who sent you" chips. Keep this site to the A2L course only: no newsletter opt-in, and no other brand named (changed Dec 29, 2026).
+- If the phone came from a buddy's link (`a2l-ref`), "who sent you" is hidden and filled with that tag. Founding readers also skip it.
 - After a test, "Claim your Tech Card" is optional for phones that already sent their email.
 
 ## 3. Tags and the two Google Sheets
 
 - Each phone gets one 5-digit tag (`a2l-tag`). It never changes.
 - **Quiz finished form** gets a ping on every finish: score, right of total, topics. The Mode box reads like `Exam, 60s timer, full exam · TAG 12345 · FOUNDING · Shameen`. Keep `TAG ####` and the first name in that box. No email goes in this form.
-- **Feedback form** gets the Tech Card claim and the feedback form. The name box reads like `Shameen · TAG 12345 · Tech · Baltimore · via Facebook · NEWSLETTER`.
-- `NEWSLETTER` in the name box means they checked the HVAC Pipeline opt-in. Shameen adds those people to beehiiv by hand, so keep the word exactly.
-- `CARD_IDS` holds Feedback form entry ids for tag, role, city, shop, source, newsletter. Blank means "fold it into the name box". Only fill one in after that question exists on the real form.
+- **Feedback form** gets the Tech Card claim and the feedback form. The name box reads like `Shameen · TAG 12345 · Tech · Baltimore · via Facebook`.
+- Rows before Dec 29, 2026 may end in `NEWSLETTER` (an opt-in that has since been removed).
+- `CARD_IDS` holds Feedback form entry ids for tag, role, city, shop, source. Blank means "fold it into the name box". Only fill one in after that question exists on the real form.
 - Don't change the form URLs or `entry.` ids unless Shameen changes the forms. A wrong id fails silently and the row is lost.
 - Sends use `no-cors` and never block the page. A failed send must not stop the score from showing.
 
