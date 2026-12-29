@@ -54,6 +54,7 @@ After any change, walk the checks at the bottom.
 - Every page works at 400px wide, light and dark mode, no build step.
 - Shared files load on every page: `assets/nav.css`, `assets/motion.*`, `assets/readaloud.js`; lessons also use `assets/jobsite.*`.
 - `guide/index.html` keeps its meta description and FAQ schema.
+- Every page keeps its link-preview tags (`og:` and `twitter:card`) in the head. They use full web addresses and one shared picture, `assets/img/share.jpg` (1200 x 630). It shows the cylinder upright and strapped, the way the course teaches it. If the site moves to a new domain, update `og:url` and `og:image` on every page.
 - Tools keep their saved data keys: `a2l-n2-tests` (nitrogen log), `a2l-pt-ref` (PT chart). Renaming a key wipes what techs already saved.
 - Nothing from Shameen's employer, no copied course material, no ReadIt product details. See CLAUDE.md rules.
 
